@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待审批列表 - 智控报销</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #f5f5f5;
+            color: #262626;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航 */
+        .nav-bar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 16px;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 快捷筛选 */
+        .quick-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: auto;
+        }
+
+        .filter-chip {
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            white-space: nowrap;
+            font-size: 13px;
+            color: #fff;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .filter-chip.active {
+            background: #fff;
+            color: #667eea;
+        }
+
+        /* 审批列表 */
+        .approval-list {
+            padding: 12px 16px;
+        }
+
+        .approval-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .approval-item:active {
+            background: #fafafa;
+        }
+
+        .approval-item.urgent {
+            border-left: 4px solid #f5222d;
+        }
+
+        .approval-item.over-standard {
+            border-left: 4px solid #fa8c16;
+        }
+
+        /* 用户信息 */
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #262626;
+            margin-bottom: 2px;
+        }
+
+        .user-dept {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .urgent-badge {
+            padding: 4px 8px;
+            background: #fff1f0;
+            color: #f5222d;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* 报销信息 */
+        .approval-info {
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #8c8c8c;
+        }
+
+        .info-value {
+            color: #262626;
+        }
+
+        .reason-text {
+            color: #595959;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 8px 0;
+        }
+
+        /* 金额显示 */
+        .amount-display {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f5222d;
+            text-align: center;
+            padding: 12px 0;
+            border-top: 1px dashed #f0f0f0;
+            border-bottom: 1px dashed #f0f0f0;
+            margin: 12px 0;
+        }
+
+        /* 智能提示 */
+        .smart-tips {
+            background: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #ad6800;
+        }
+
+        .smart-tips.info {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+            color: #0050b3;
+        }
+
+        .smart-tips .icon {
+            margin-right: 4px;
+        }
+
+        /* 快捷操作按钮 */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn.approve {
+            border-color: #52c41a;
+            color: #52c41a;
+        }
+
+        .quick-btn.reject {
+            border-color: #f5222d;
+            color: #f5222d;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 16px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: #8c8c8c;
+        }
+
+        /* 批量操作栏 */
+        .batch-toolbar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .batch-toolbar.active {
+            display: flex;
+        }
+
+        .batch-info {
+            flex: 1;
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .batch-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .batch-btn.approve {
+            background: #52c41a;
+            color: #fff;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <div class="nav-bar">
+            <div class="nav-title">待我审批</div>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">待审批</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">紧急</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">23</div>
+                    <div class="stat-label">今日已审</div>
+                </div>
+            </div>
+
+            <div class="quick-filters">
+                <div class="filter-chip active">全部 (8)</div>
+                <div class="filter-chip">紧急 (1)</div>
+                <div class="filter-chip">超标 (2)</div>
+                <div class="filter-chip">大额 (1)</div>
+            </div>
+        </div>
+
+        <!-- 审批列表 -->
+        <div class="approval-list">
+            <!-- 紧急超标 -->
+            <div class="approval-item urgent" onclick="location.href='approver-02-approval-detail.html'">
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张三</div>
+                        <div class="user-dept">市场部 · 专员</div>
+                    </div>
+                    <div class="urgent-badge">🔥 紧急</div>
+                </div>
+
+                <div class="approval-info">
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">2小时前</span>
+                    </div>
+                    <div class="reason-text">出差北京拜访XX公司,商谈合作事宜</div>
+                </div>
+
+                <div class="smart-tips">
+                    <span class="icon">⚠️</span>
+                    住宿费超标¥200 (标准¥500,实际¥700)
+                </div>
+
+                <div class="amount-display">¥1,200.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn approve" onclick="event.stopPropagation(); quickApprove(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+
+            <!-- 超标 -->
+            <div class="approval-item over-standard" onclick="alert('查看详情')">
+                <div class="user-info">
+                    <div class="user-avatar">李</div>
+                    <div class="user-details">
+                        <div class="user-name">李四</div>
+                        <div class="user-dept">销售部 · 经理</div>
+                    </div>
+                </div>
+
+                <div class="approval-info">
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">招待费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">5小时前</span>
+                    </div>
+                    <div class="reason-text">客户招待(晚宴)</div>
+                </div>
+
+                <div class="smart-tips">
+                    <span class="icon">⚠️</span>
+                    招待费超标¥500 (标准¥1000,实际¥1500)
+                </div>
+
+                <div class="smart-tips info">
+                    <span class="icon">ℹ️</span>
+                    该员工近3月平均报销¥2500/月,本月预算使用率78%
+                </div>
+
+                <div class="amount-display">¥1,500.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn approve" onclick="event.stopPropagation(); quickApprove(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+
+            <!-- 正常 -->
+            <div class="approval-item" onclick="alert('查看详情')">
+                <div class="user-info">
+                    <div class="user-avatar">王</div>
+                    <div class="user-details">
+                        <div class="user-name">王五</div>
+                        <div class="user-dept">技术部 · 工程师</div>
+                    </div>
+                </div>
+
+                <div class="approval-info">
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">办公费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">1天前</span>
+                    </div>
+                    <div class="reason-text">采购技术书籍和开发工具</div>
+                </div>
+
+                <div class="smart-tips info">
+                    <span class="icon">✓</span>
+                    费用符合标准,无异常
+                </div>
+
+                <div class="amount-display">¥800.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn approve" onclick="event.stopPropagation(); quickApprove(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+
+            <!-- 正常小额 -->
+            <div class="approval-item" onclick="alert('查看详情')">
+                <div class="user-info">
+                    <div class="user-avatar">赵</div>
+                    <div class="user-details">
+                        <div class="user-name">赵六</div>
+                        <div class="user-dept">行政部 · 专员</div>
+                    </div>
+                </div>
+
+                <div class="approval-info">
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">办公费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">1天前</span>
+                    </div>
+                    <div class="reason-text">采购办公用品(文具、纸张)</div>
+                </div>
+
+                <div class="amount-display">¥300.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn approve" onclick="event.stopPropagation(); quickApprove(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 批量操作栏 (示例,未激活) -->
+        <div class="batch-toolbar">
+            <div class="batch-info">已选择 3 笔</div>
+            <button class="batch-btn approve">批量通过</button>
+        </div>
+    </div>
+
+    <script>
+        function quickApprove(btn) {
+            const item = btn.closest('.approval-item');
+            if (confirm('确认通过该报销申请?')) {
+                item.style.opacity = '0.5';
+                alert('审批通过!');
+                setTimeout(() => {
+                    item.remove();
+                    // 更新统计数据
+                    updateStats();
+                }, 300);
+            }
+        }
+
+        function quickReject(btn) {
+            const item = btn.closest('.approval-item');
+            const reason = prompt('请填写驳回理由(必填):');
+            if (reason && reason.trim().length >= 5) {
+                item.style.opacity = '0.5';
+                alert('已驳回');
+                setTimeout(() => {
+                    item.remove();
+                    updateStats();
+                }, 300);
+            } else if (reason !== null) {
+                alert('驳回理由至少5个字');
+            }
+        }
+
+        function updateStats() {
+            const count = document.querySelectorAll('.approval-item').length;
+            document.querySelector('.stat-number').textContent = count;
+
+            if (count === 0) {
+                document.querySelector('.approval-list').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✓</div>
+                        <div class="empty-text">太棒了!暂无待审批事项</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('待审批列表页面加载完成');
+        });
+    </script>
+</body>
+</html>

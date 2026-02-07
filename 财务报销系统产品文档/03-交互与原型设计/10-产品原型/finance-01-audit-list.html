@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>财务审核列表 - 智控报销</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #f5f5f5;
+            color: #262626;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* 顶部导航 */
+        .nav-bar {
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            color: #fff;
+            padding: 16px;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 快捷筛选 */
+        .quick-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 12px;
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            overflow-x: auto;
+        }
+
+        .filter-chip {
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            white-space: nowrap;
+            font-size: 13px;
+            color: #fff;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .filter-chip.active {
+            background: #fff;
+            color: #1890ff;
+        }
+
+        /* 智能筛选工具栏 */
+        .smart-toolbar {
+            background: #fff;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-btn {
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #595959;
+            cursor: pointer;
+            border: 1px solid #d9d9d9;
+        }
+
+        .toolbar-btn.primary {
+            background: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+
+        .batch-mode-toggle {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #595959;
+        }
+
+        /* 审核列表 */
+        .audit-list {
+            padding: 12px 16px;
+        }
+
+        .audit-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+
+        .audit-item:active {
+            background: #fafafa;
+        }
+
+        .audit-item.abnormal {
+            border-left: 4px solid #f5222d;
+        }
+
+        .audit-item.warning {
+            border-left: 4px solid #fa8c16;
+        }
+
+        .audit-item.selected {
+            background: #e6f7ff;
+            border-color: #91d5ff;
+        }
+
+        /* 选择框 */
+        .checkbox {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .audit-item.batch-mode {
+            padding-left: 48px;
+        }
+
+        /* 用户信息 */
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #262626;
+            margin-bottom: 2px;
+        }
+
+        .user-dept {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .abnormal-badge {
+            padding: 4px 8px;
+            background: #fff1f0;
+            color: #f5222d;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .warning-badge {
+            padding: 4px 8px;
+            background: #fff7e6;
+            color: #fa8c16;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* 报销信息 */
+        .audit-info {
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #8c8c8c;
+        }
+
+        .info-value {
+            color: #262626;
+        }
+
+        /* 金额显示 */
+        .amount-display {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+            text-align: center;
+            padding: 12px 0;
+            border-top: 1px dashed #f0f0f0;
+            border-bottom: 1px dashed #f0f0f0;
+            margin: 12px 0;
+        }
+
+        /* 智能验证结果 */
+        .auto-check-result {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 8px 0;
+            font-size: 12px;
+            color: #52c41a;
+        }
+
+        .auto-check-result.warning {
+            background: #fff7e6;
+            border-color: #ffd591;
+            color: #fa8c16;
+        }
+
+        .auto-check-result.error {
+            background: #fff1f0;
+            border-color: #ffccc7;
+            color: #f5222d;
+        }
+
+        .auto-check-result .icon {
+            margin-right: 4px;
+        }
+
+        .check-item {
+            margin: 4px 0;
+        }
+
+        /* 快捷操作按钮 */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn.pass {
+            border-color: #52c41a;
+            color: #52c41a;
+        }
+
+        .quick-btn.reject {
+            border-color: #f5222d;
+            color: #f5222d;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 底部批量操作栏 */
+        .batch-toolbar {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        }
+
+        .batch-toolbar.active {
+            display: flex;
+        }
+
+        .batch-info {
+            flex: 1;
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .batch-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .batch-btn.pass {
+            background: #52c41a;
+            color: #fff;
+        }
+
+        .batch-btn.reject {
+            background: #f5222d;
+            color: #fff;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 4px 0;
+            cursor: pointer;
+            color: #8c8c8c;
+        }
+
+        .nav-item.active {
+            color: #1890ff;
+        }
+
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item .label {
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <div class="nav-bar">
+            <div class="nav-title">财务审核</div>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-number">15</div>
+                    <div class="stat-label">待审核</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">异常</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">47</div>
+                    <div class="stat-label">今日已审</div>
+                </div>
+            </div>
+
+            <div class="quick-filters">
+                <div class="filter-chip active">全部 (15)</div>
+                <div class="filter-chip">异常 (3)</div>
+                <div class="filter-chip">超标 (4)</div>
+                <div class="filter-chip">大额 (2)</div>
+                <div class="filter-chip">正常 (8)</div>
+            </div>
+        </div>
+
+        <!-- 智能工具栏 -->
+        <div class="smart-toolbar">
+            <button class="toolbar-btn" onclick="smartSort()">🤖 智能排序</button>
+            <button class="toolbar-btn" onclick="exportData()">📊 导出</button>
+            <div class="batch-mode-toggle">
+                <input type="checkbox" id="batchModeToggle" onchange="toggleBatchMode()">
+                <label for="batchModeToggle">批量操作</label>
+            </div>
+        </div>
+
+        <!-- 审核列表 -->
+        <div class="audit-list" id="auditList">
+            <!-- 异常项 - 发票重复 -->
+            <div class="audit-item abnormal" onclick="viewDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">李</div>
+                    <div class="user-details">
+                        <div class="user-name">李四</div>
+                        <div class="user-dept">销售部 · 经理</div>
+                    </div>
+                    <div class="abnormal-badge">🚨 异常</div>
+                </div>
+
+                <div class="audit-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208011</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">招待费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">3小时前</span>
+                    </div>
+                </div>
+
+                <div class="auto-check-result error">
+                    <div class="check-item">
+                        <span class="icon">❌</span>
+                        <strong>发票重复:</strong> 发票12345678已在BX20260201005中使用
+                    </div>
+                    <div class="check-item">
+                        <span class="icon">⚠️</span>
+                        <strong>超标提醒:</strong> 招待费超标¥500 (标准¥1000,实际¥1500)
+                    </div>
+                </div>
+
+                <div class="amount-display">¥1,500.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); viewDetail(this)">详情</button>
+                </div>
+            </div>
+
+            <!-- 异常项 - 发票验真失败 -->
+            <div class="audit-item abnormal" onclick="viewDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">王</div>
+                    <div class="user-details">
+                        <div class="user-name">王五</div>
+                        <div class="user-dept">市场部 · 专员</div>
+                    </div>
+                    <div class="abnormal-badge">🚨 异常</div>
+                </div>
+
+                <div class="audit-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208012</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">5小时前</span>
+                    </div>
+                </div>
+
+                <div class="auto-check-result error">
+                    <div class="check-item">
+                        <span class="icon">❌</span>
+                        <strong>发票验真失败:</strong> 发票87654321无法通过税务局验真
+                    </div>
+                </div>
+
+                <div class="amount-display">¥2,200.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); viewDetail(this)">详情</button>
+                </div>
+            </div>
+
+            <!-- 警告项 - 超标 -->
+            <div class="audit-item warning" onclick="viewDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">赵</div>
+                    <div class="user-details">
+                        <div class="user-name">赵六</div>
+                        <div class="user-dept">技术部 · 工程师</div>
+                    </div>
+                    <div class="warning-badge">⚠️ 超标</div>
+                </div>
+
+                <div class="audit-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208013</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">6小时前</span>
+                    </div>
+                </div>
+
+                <div class="auto-check-result warning">
+                    <div class="check-item">
+                        <span class="icon">✓</span>
+                        <strong>发票验真:</strong> 所有发票已验真通过
+                    </div>
+                    <div class="check-item">
+                        <span class="icon">⚠️</span>
+                        <strong>超标提醒:</strong> 住宿费超标¥150 (已审批人已批准)
+                    </div>
+                    <div class="check-item">
+                        <span class="icon">ℹ️</span>
+                        <strong>预算检查:</strong> 技术部本月预算使用率85%
+                    </div>
+                </div>
+
+                <div class="amount-display">¥1,650.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pass" onclick="event.stopPropagation(); quickPass(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+
+            <!-- 正常项 -->
+            <div class="audit-item" onclick="viewDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张三</div>
+                        <div class="user-dept">市场部 · 专员</div>
+                    </div>
+                </div>
+
+                <div class="audit-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208001</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">8小时前</span>
+                    </div>
+                </div>
+
+                <div class="auto-check-result">
+                    <div class="check-item">
+                        <span class="icon">✓</span>
+                        <strong>自动审核通过:</strong> 发票验真✓ 无重复✓ 无超标✓ 预算充足✓
+                    </div>
+                </div>
+
+                <div class="amount-display">¥1,200.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pass" onclick="event.stopPropagation(); quickPass(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+
+            <!-- 正常项 - 小额 -->
+            <div class="audit-item" onclick="viewDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">孙</div>
+                    <div class="user-details">
+                        <div class="user-name">孙七</div>
+                        <div class="user-dept">行政部 · 专员</div>
+                    </div>
+                </div>
+
+                <div class="audit-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208014</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">办公费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">提交时间</span>
+                        <span class="info-value">1天前</span>
+                    </div>
+                </div>
+
+                <div class="auto-check-result">
+                    <div class="check-item">
+                        <span class="icon">✓</span>
+                        <strong>自动审核通过:</strong> 小额报销,所有检查项通过
+                    </div>
+                </div>
+
+                <div class="amount-display">¥350.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pass" onclick="event.stopPropagation(); quickPass(this)">✓ 通过</button>
+                    <button class="quick-btn reject" onclick="event.stopPropagation(); quickReject(this)">✗ 驳回</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 批量操作栏 -->
+        <div class="batch-toolbar" id="batchToolbar">
+            <div class="batch-info">已选择 <span id="selectedCount">0</span> 笔</div>
+            <button class="batch-btn pass" onclick="batchPass()">批量通过</button>
+            <button class="batch-btn reject" onclick="batchReject()">批量驳回</button>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <div class="icon">🏠</div>
+                <div class="label">首页</div>
+            </div>
+            <div class="nav-item active">
+                <div class="icon">📋</div>
+                <div class="label">审核</div>
+            </div>
+            <div class="nav-item" onclick="location.href='finance-02-payment-manage.html'">
+                <div class="icon">💰</div>
+                <div class="label">付款</div>
+            </div>
+            <div class="nav-item">
+                <div class="icon">👤</div>
+                <div class="label">我的</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let batchMode = false;
+        let selectedItems = new Set();
+
+        function toggleBatchMode() {
+            batchMode = document.getElementById('batchModeToggle').checked;
+            const items = document.querySelectorAll('.audit-item');
+            const toolbar = document.getElementById('batchToolbar');
+
+            if (batchMode) {
+                items.forEach(item => {
+                    item.classList.add('batch-mode');
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'checkbox';
+                    checkbox.onchange = function(e) {
+                        e.stopPropagation();
+                        updateSelection();
+                    };
+                    item.insertBefore(checkbox, item.firstChild);
+                });
+                toolbar.classList.add('active');
+            } else {
+                items.forEach(item => {
+                    item.classList.remove('batch-mode', 'selected');
+                    const checkbox = item.querySelector('.checkbox');
+                    if (checkbox) checkbox.remove();
+                });
+                toolbar.classList.remove('active');
+                selectedItems.clear();
+            }
+        }
+
+        function updateSelection() {
+            const checkboxes = document.querySelectorAll('.checkbox');
+            selectedItems.clear();
+
+            checkboxes.forEach((checkbox, index) => {
+                const item = checkbox.closest('.audit-item');
+                if (checkbox.checked) {
+                    selectedItems.add(index);
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+
+            document.getElementById('selectedCount').textContent = selectedItems.size;
+        }
+
+        function viewDetail(element) {
+            if (!batchMode) {
+                alert('查看报销单详情');
+            }
+        }
+
+        function quickPass(btn) {
+            if (confirm('确认通过该报销单的财务审核?')) {
+                const item = btn.closest('.audit-item');
+                item.style.opacity = '0.5';
+                alert('审核通过!将自动进入付款队列');
+                setTimeout(() => {
+                    item.remove();
+                    updateStats();
+                }, 300);
+            }
+        }
+
+        function quickReject(btn) {
+            const reason = prompt('请填写驳回理由(必填):');
+            if (reason && reason.trim().length >= 5) {
+                const item = btn.closest('.audit-item');
+                item.style.opacity = '0.5';
+                alert('已驳回');
+                setTimeout(() => {
+                    item.remove();
+                    updateStats();
+                }, 300);
+            } else if (reason !== null) {
+                alert('驳回理由至少5个字');
+            }
+        }
+
+        function batchPass() {
+            if (selectedItems.size === 0) {
+                alert('请先选择要操作的报销单');
+                return;
+            }
+            if (confirm(`确认批量通过${selectedItems.size}笔报销单?`)) {
+                alert(`成功通过${selectedItems.size}笔报销单`);
+                removeSelectedItems();
+            }
+        }
+
+        function batchReject() {
+            if (selectedItems.size === 0) {
+                alert('请先选择要操作的报销单');
+                return;
+            }
+            const reason = prompt('请填写批量驳回理由(必填):');
+            if (reason && reason.trim().length >= 5) {
+                alert(`成功驳回${selectedItems.size}笔报销单`);
+                removeSelectedItems();
+            } else if (reason !== null) {
+                alert('驳回理由至少5个字');
+            }
+        }
+
+        function removeSelectedItems() {
+            const items = document.querySelectorAll('.audit-item');
+            const toRemove = [];
+            items.forEach((item, index) => {
+                if (selectedItems.has(index)) {
+                    toRemove.push(item);
+                }
+            });
+            toRemove.forEach(item => item.remove());
+            selectedItems.clear();
+            updateStats();
+            document.getElementById('selectedCount').textContent = '0';
+        }
+
+        function smartSort() {
+            alert('智能排序功能:\n1. 异常项优先\n2. 超标项其次\n3. 金额从大到小\n4. 时间从早到晚');
+        }
+
+        function exportData() {
+            alert('导出当前筛选的审核列表为Excel');
+        }
+
+        function updateStats() {
+            const count = document.querySelectorAll('.audit-item').length;
+            if (count === 0) {
+                document.querySelector('.audit-list').innerHTML = `
+                    <div style="text-align: center; padding: 80px 16px;">
+                        <div style="font-size: 64px; opacity: 0.3;">✓</div>
+                        <div style="font-size: 14px; color: #8c8c8c;">太棒了!暂无待审核事项</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('财务审核列表页面加载完成');
+        });
+    </script>
+</body>
+</html>

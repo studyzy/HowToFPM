@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页 - 智控报销</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #f5f5f5;
+            color: #262626;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #fff;
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 60px;
+        }
+
+        /* 顶部用户信息区 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 20px 16px 24px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #fff;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .user-details h2 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .user-details p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* 数据统计卡片 */
+        .stats-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-item .number {
+            font-size: 24px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-item .label {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        /* 快捷入口 */
+        .quick-actions {
+            padding: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #262626;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            width: 100%;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .action-btn .icon {
+            margin-right: 8px;
+            font-size: 20px;
+        }
+
+        /* 消息通知 */
+        .messages {
+            padding: 0 16px 16px;
+        }
+
+        .message-item {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .message-item:active {
+            background: #fafafa;
+        }
+
+        .message-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e6f7ff;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .message-icon.success {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .message-icon.warning {
+            background: #fffbe6;
+            color: #faad14;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-title {
+            font-size: 14px;
+            color: #262626;
+            margin-bottom: 4px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .badge {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f5222d;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 4px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item .label {
+            font-size: 11px;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: #8c8c8c;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部用户信息 -->
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar">👤</div>
+                <div class="user-details">
+                    <h2>张三</h2>
+                    <p>市场部 · 专员</p>
+                </div>
+            </div>
+
+            <!-- 数据统计 -->
+            <div class="stats-card">
+                <div class="stat-item">
+                    <div class="number">3</div>
+                    <div class="label">待审批</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">¥2,500</div>
+                    <div class="label">本月报销</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">¥800</div>
+                    <div class="label">待付款</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷入口 -->
+        <div class="quick-actions">
+            <h3 class="section-title">快捷操作</h3>
+            <button class="action-btn" onclick="location.href='employee-02-new-expense.html'">
+                <span class="icon">➕</span>
+                新建报销
+            </button>
+        </div>
+
+        <!-- 消息通知 -->
+        <div class="messages">
+            <h3 class="section-title">最新消息</h3>
+
+            <div class="message-item" onclick="alert('查看消息详情')">
+                <div class="message-icon success">✓</div>
+                <div class="message-content">
+                    <div class="message-title">报销单已审批通过</div>
+                    <div class="message-time">您的差旅费报销(¥500)已通过审批,等待付款</div>
+                    <div class="message-time">2小时前</div>
+                </div>
+                <div class="badge"></div>
+            </div>
+
+            <div class="message-item" onclick="alert('查看消息详情')">
+                <div class="message-icon">ℹ️</div>
+                <div class="message-content">
+                    <div class="message-title">审批进度提醒</div>
+                    <div class="message-time">您的报销单(BX20260208001)正在李经理审批中</div>
+                    <div class="message-time">5小时前</div>
+                </div>
+            </div>
+
+            <div class="message-item" onclick="alert('查看消息详情')">
+                <div class="message-icon warning">⚠️</div>
+                <div class="message-content">
+                    <div class="message-title">报销单需要补充材料</div>
+                    <div class="message-time">财务要求补充合同附件,请尽快处理</div>
+                    <div class="message-time">1天前</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <div class="icon">🏠</div>
+                <div class="label">首页</div>
+            </div>
+            <div class="nav-item" onclick="location.href='employee-03-expense-list.html'">
+                <div class="icon">📝</div>
+                <div class="label">报销</div>
+            </div>
+            <div class="nav-item">
+                <div class="icon">📋</div>
+                <div class="label">审批</div>
+            </div>
+            <div class="nav-item">
+                <div class="icon">👤</div>
+                <div class="label">我的</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('智控报销系统 - 员工首页');
+        });
+
+        // 导航切换
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报销单详情 - 智控报销</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #f5f5f5;
+            color: #262626;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        /* 顶部导航 */
+        .nav-bar {
+            background: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .back-btn {
+            font-size: 20px;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .nav-title {
+            font-size: 17px;
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .nav-action {
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        /* 状态卡片 */
+        .status-card {
+            background: #fff;
+            padding: 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .status-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .status-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .status-desc {
+            font-size: 13px;
+            color: #8c8c8c;
+        }
+
+        /* 信息卡片 */
+        .info-card {
+            background: #fff;
+            margin: 12px 16px;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: #262626;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #8c8c8c;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #262626;
+            font-size: 14px;
+            text-align: right;
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .info-value.amount {
+            font-size: 20px;
+            font-weight: 600;
+            color: #f5222d;
+        }
+
+        /* 费用明细 */
+        .expense-item-detail {
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .expense-item-detail:last-child {
+            border-bottom: none;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-type {
+            font-size: 14px;
+            font-weight: 500;
+            color: #262626;
+        }
+
+        .item-amount {
+            font-size: 16px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .item-info {
+            font-size: 13px;
+            color: #8c8c8c;
+            margin-bottom: 4px;
+        }
+
+        .item-invoice {
+            display: flex;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .invoice-thumb {
+            width: 80px;
+            height: 80px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+        }
+
+        .invoice-info-text {
+            flex: 1;
+            margin-left: 12px;
+            font-size: 12px;
+            color: #8c8c8c;
+            line-height: 1.6;
+        }
+
+        .over-standard {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #fff1f0;
+            color: #f5222d;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+
+        /* 审批流程 */
+        .approval-timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 24px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -32px;
+            top: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #d9d9d9;
+            z-index: 1;
+        }
+
+        .timeline-dot.active {
+            border-color: #fa8c16;
+            background: #fff7e6;
+        }
+
+        .timeline-dot.completed {
+            border-color: #52c41a;
+            background: #52c41a;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: -23px;
+            top: 22px;
+            bottom: 0;
+            width: 2px;
+            background: #f0f0f0;
+        }
+
+        .timeline-item:last-child .timeline-line {
+            display: none;
+        }
+
+        .timeline-content {
+            padding-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #262626;
+            margin-bottom: 4px;
+        }
+
+        .timeline-time {
+            font-size: 12px;
+            color: #8c8c8c;
+            margin-bottom: 4px;
+        }
+
+        .timeline-comment {
+            font-size: 13px;
+            color: #595959;
+            background: #fafafa;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        /* 底部按钮 */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary {
+            background: #fff;
+            border: 1px solid #d9d9d9;
+            color: #595959;
+        }
+
+        .btn-primary {
+            background: #fa8c16;
+            color: #fff;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-image {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 8px;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 32px;
+            color: #fff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <div class="nav-bar">
+            <span class="back-btn" onclick="location.href='employee-03-expense-list.html'">←</span>
+            <h1 class="nav-title">报销详情</h1>
+            <span class="nav-action" onclick="alert('更多操作')">⋮</span>
+        </div>
+
+        <!-- 状态卡片 -->
+        <div class="status-card">
+            <div class="status-icon">⏳</div>
+            <div class="status-text">审批中</div>
+            <div class="status-desc">当前审批人: 李经理</div>
+        </div>
+
+        <!-- 基本信息 -->
+        <div class="info-card">
+            <div class="card-title">基本信息</div>
+            <div class="info-row">
+                <div class="info-label">报销单号</div>
+                <div class="info-value">BX20260208001</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">报销类型</div>
+                <div class="info-value">差旅费报销</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">报销人</div>
+                <div class="info-value">张三 | 市场部</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">报销事由</div>
+                <div class="info-value" style="text-align: left;">出差北京拜访XX公司,商谈合作事宜</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">提交时间</div>
+                <div class="info-value">2026-02-08 10:30</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">报销总额</div>
+                <div class="info-value amount">¥1,200.00</div>
+            </div>
+        </div>
+
+        <!-- 费用明细 -->
+        <div class="info-card">
+            <div class="card-title">费用明细 (2笔)</div>
+
+            <div class="expense-item-detail">
+                <div class="item-header">
+                    <div class="item-type">
+                        住宿费
+                        <span class="over-standard">超标¥200</span>
+                    </div>
+                    <div class="item-amount">¥700.00</div>
+                </div>
+                <div class="item-info">📅 2026-02-05 | XX酒店</div>
+                <div class="item-info">发票号: 12345678</div>
+                <div class="item-info" style="color: #fa8c16;">💡 标准¥500,超标说明: 当天无标准内酒店</div>
+                <div class="item-invoice">
+                    <div class="invoice-thumb" onclick="showInvoice()">🧾</div>
+                    <div class="invoice-info-text">
+                        发票类型: 增值税普通发票<br>
+                        发票代码: 1234567890<br>
+                        发票验真: ✓ 已验证
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-item-detail">
+                <div class="item-header">
+                    <div class="item-type">交通费</div>
+                    <div class="item-amount">¥500.00</div>
+                </div>
+                <div class="item-info">📅 2026-02-05 | 北京-深圳</div>
+                <div class="item-info">发票号: 87654321</div>
+                <div class="item-info" style="color: #52c41a;">✓ 符合标准</div>
+                <div class="item-invoice">
+                    <div class="invoice-thumb" onclick="showInvoice()">🧾</div>
+                    <div class="invoice-info-text">
+                        发票类型: 火车票<br>
+                        车次: G102 二等座<br>
+                        发票验真: ✓ 已验证
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 审批流程 -->
+        <div class="info-card">
+            <div class="card-title">审批流程</div>
+            <div class="approval-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot completed">✓</div>
+                    <div class="timeline-line"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">张三 (提交人)</div>
+                        <div class="timeline-time">2026-02-08 10:30</div>
+                        <div class="timeline-comment">提交报销申请</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot active"></div>
+                    <div class="timeline-line"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">李经理 (审批中)</div>
+                        <div class="timeline-time">当前审批人</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-line"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">王总监</div>
+                        <div class="timeline-time">等待审批</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-title">财务审核</div>
+                        <div class="timeline-time">等待审批</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部按钮 -->
+        <div class="bottom-actions">
+            <button class="btn btn-secondary" onclick="撤回()">撤回</button>
+            <button class="btn btn-primary" onclick="催办()">催办审批</button>
+        </div>
+    </div>
+
+    <!-- 发票大图模态框 -->
+    <div class="modal" id="invoiceModal" onclick="closeInvoice()">
+        <div class="modal-close">×</div>
+        <img class="modal-image" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%23fff' width='400' height='500'/%3E%3Ctext x='50%25' y='50%25' font-size='24' fill='%23999' text-anchor='middle' dominant-baseline='middle'%3E发票图片示例%3C/text%3E%3C/svg%3E" alt="发票">
+    </div>
+
+    <script>
+        function 催办() {
+            if (confirm('确认催办当前审批人?每天最多催办1次。')) {
+                alert('催办成功!已通知李经理尽快审批。');
+            }
+        }
+
+        function 撤回() {
+            if (confirm('确认撤回该报销单?撤回后可重新修改并提交。')) {
+                alert('撤回成功');
+                setTimeout(() => {
+                    location.href = 'employee-03-expense-list.html';
+                }, 500);
+            }
+        }
+
+        function showInvoice() {
+            document.getElementById('invoiceModal').classList.add('active');
+        }
+
+        function closeInvoice() {
+            document.getElementById('invoiceModal').classList.remove('active');
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('报销单详情页面加载完成');
+        });
+    </script>
+</body>
+</html>

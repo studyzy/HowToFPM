@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>付款管理 - 智控报销</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #f5f5f5;
+            color: #262626;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 428px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* 顶部导航 */
+        .nav-bar {
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            color: #fff;
+            padding: 16px;
+        }
+
+        .nav-title {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+
+        /* 统计卡片 */
+        .stats-cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* 快捷筛选 */
+        .quick-filters {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 12px;
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            overflow-x: auto;
+        }
+
+        .filter-chip {
+            padding: 6px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            white-space: nowrap;
+            font-size: 13px;
+            color: #fff;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .filter-chip.active {
+            background: #fff;
+            color: #52c41a;
+        }
+
+        /* 付款计划卡片 */
+        .payment-plan-card {
+            background: #fff;
+            margin: 12px 16px;
+            border-radius: 8px;
+            padding: 16px;
+            border-left: 4px solid #1890ff;
+        }
+
+        .plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .plan-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: #262626;
+        }
+
+        .plan-badge {
+            padding: 4px 12px;
+            background: #e6f7ff;
+            color: #1890ff;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .plan-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #595959;
+        }
+
+        .plan-amount {
+            font-size: 24px;
+            font-weight: 600;
+            color: #52c41a;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .plan-action {
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .btn-pay-now {
+            padding: 10px 24px;
+            background: #52c41a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 付款列表 */
+        .payment-list {
+            padding: 12px 16px;
+        }
+
+        .payment-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #f0f0f0;
+            position: relative;
+        }
+
+        .payment-item:active {
+            background: #fafafa;
+        }
+
+        .payment-item.urgent {
+            border-left: 4px solid #f5222d;
+        }
+
+        .payment-item.selected {
+            background: #f6ffed;
+            border-color: #b7eb8f;
+        }
+
+        /* 选择框 */
+        .checkbox {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .payment-item.batch-mode {
+            padding-left: 48px;
+        }
+
+        /* 用户信息 */
+        .user-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 500;
+            margin-right: 12px;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #262626;
+            margin-bottom: 2px;
+        }
+
+        .user-dept {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .urgent-badge {
+            padding: 4px 8px;
+            background: #fff1f0;
+            color: #f5222d;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* 付款信息 */
+        .payment-info {
+            margin-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #8c8c8c;
+        }
+
+        .info-value {
+            color: #262626;
+        }
+
+        /* 金额显示 */
+        .amount-display {
+            font-size: 20px;
+            font-weight: 600;
+            color: #262626;
+            text-align: center;
+            padding: 12px 0;
+            border-top: 1px dashed #f0f0f0;
+            border-bottom: 1px dashed #f0f0f0;
+            margin: 12px 0;
+        }
+
+        /* 银行卡信息 */
+        .bank-info {
+            background: #fafafa;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #595959;
+            margin: 8px 0;
+        }
+
+        .bank-info .icon {
+            margin-right: 4px;
+        }
+
+        /* 付款状态 */
+        .payment-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+
+        .status-pending {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .status-processing {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .status-paid {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .status-failed {
+            background: #fff1f0;
+            color: #f5222d;
+        }
+
+        /* 快捷操作按钮 */
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn.pay {
+            border-color: #52c41a;
+            color: #52c41a;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 批量操作栏 */
+        .batch-toolbar {
+            position: fixed;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        }
+
+        .batch-toolbar.active {
+            display: flex;
+        }
+
+        .batch-info {
+            flex: 1;
+        }
+
+        .batch-count {
+            font-size: 14px;
+            color: #262626;
+            font-weight: 500;
+        }
+
+        .batch-amount {
+            font-size: 18px;
+            color: #52c41a;
+            font-weight: 600;
+        }
+
+        .batch-btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            background: #52c41a;
+            color: #fff;
+        }
+
+        /* 智能工具栏 */
+        .smart-toolbar {
+            background: #fff;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toolbar-btn {
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #595959;
+            cursor: pointer;
+            border: 1px solid #d9d9d9;
+        }
+
+        .toolbar-btn.primary {
+            background: #52c41a;
+            color: #fff;
+            border-color: #52c41a;
+        }
+
+        .batch-mode-toggle {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #595959;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 428px;
+            width: 100%;
+            background: #fff;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 4px 0;
+            cursor: pointer;
+            color: #8c8c8c;
+        }
+
+        .nav-item.active {
+            color: #52c41a;
+        }
+
+        .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item .label {
+            font-size: 11px;
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 320px;
+            width: 90%;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .modal-label {
+            color: #8c8c8c;
+        }
+
+        .modal-value {
+            color: #262626;
+            font-weight: 500;
+        }
+
+        .modal-amount {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 600;
+            color: #52c41a;
+            margin: 16px 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .modal-btn-cancel {
+            background: #f5f5f5;
+            color: #595959;
+        }
+
+        .modal-btn-confirm {
+            background: #52c41a;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 导航栏 -->
+        <div class="nav-bar">
+            <div class="nav-title">付款管理</div>
+
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">待付款</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">¥18.5K</div>
+                    <div class="stat-label">待付总额</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">38</div>
+                    <div class="stat-label">今日已付</div>
+                </div>
+            </div>
+
+            <div class="quick-filters">
+                <div class="filter-chip active">待付款 (12)</div>
+                <div class="filter-chip">付款中 (3)</div>
+                <div class="filter-chip">已完成 (38)</div>
+                <div class="filter-chip">失败 (1)</div>
+            </div>
+        </div>
+
+        <!-- 批量付款计划 -->
+        <div class="payment-plan-card">
+            <div class="plan-header">
+                <div class="plan-title">📅 今日批量付款计划</div>
+                <div class="plan-badge">待确认</div>
+            </div>
+            <div class="plan-info">
+                <span>付款笔数</span>
+                <span>8 笔</span>
+            </div>
+            <div class="plan-info">
+                <span>计划时间</span>
+                <span>今天 15:00</span>
+            </div>
+            <div class="plan-amount">¥12,350.00</div>
+            <div class="plan-action">
+                <button class="btn-pay-now" onclick="executeBatchPayment()">💰 执行批量付款</button>
+            </div>
+        </div>
+
+        <!-- 智能工具栏 -->
+        <div class="smart-toolbar">
+            <button class="toolbar-btn" onclick="exportPaymentList()">📊 导出</button>
+            <button class="toolbar-btn" onclick="syncBankStatus()">🔄 同步银行</button>
+            <div class="batch-mode-toggle">
+                <input type="checkbox" id="batchModeToggle" onchange="toggleBatchMode()">
+                <label for="batchModeToggle">批量选择</label>
+            </div>
+        </div>
+
+        <!-- 付款列表 -->
+        <div class="payment-list" id="paymentList">
+            <!-- 紧急付款 -->
+            <div class="payment-item urgent" onclick="viewPaymentDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">张</div>
+                    <div class="user-details">
+                        <div class="user-name">张三</div>
+                        <div class="user-dept">市场部 · 专员</div>
+                    </div>
+                    <div class="urgent-badge">🔥 紧急</div>
+                </div>
+
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260208001</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">审核通过时间</span>
+                        <span class="info-value">1小时前</span>
+                    </div>
+                </div>
+
+                <div class="bank-info">
+                    <span class="icon">🏦</span>
+                    中国工商银行 ···· 6789
+                </div>
+
+                <div class="amount-display">¥1,200.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pay" onclick="event.stopPropagation(); quickPay(this, 'BX20260208001', 1200)">💰 立即付款</button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); viewPaymentDetail(this)">详情</button>
+                </div>
+            </div>
+
+            <!-- 普通待付款 -->
+            <div class="payment-item" onclick="viewPaymentDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">李</div>
+                    <div class="user-details">
+                        <div class="user-name">李四</div>
+                        <div class="user-dept">销售部 · 经理</div>
+                    </div>
+                </div>
+
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260207015</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">招待费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">审核通过时间</span>
+                        <span class="info-value">3小时前</span>
+                    </div>
+                </div>
+
+                <div class="bank-info">
+                    <span class="icon">🏦</span>
+                    中国建设银行 ···· 1234
+                </div>
+
+                <div class="amount-display">¥1,500.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pay" onclick="event.stopPropagation(); quickPay(this, 'BX20260207015', 1500)">💰 立即付款</button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); viewPaymentDetail(this)">详情</button>
+                </div>
+            </div>
+
+            <!-- 付款中 -->
+            <div class="payment-item" onclick="viewPaymentDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">王</div>
+                    <div class="user-details">
+                        <div class="user-name">王五</div>
+                        <div class="user-dept">技术部 · 工程师</div>
+                    </div>
+                    <div class="payment-status status-processing">付款中</div>
+                </div>
+
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260207016</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">办公费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">付款时间</span>
+                        <span class="info-value">5分钟前</span>
+                    </div>
+                </div>
+
+                <div class="bank-info">
+                    <span class="icon">🏦</span>
+                    招商银行 ···· 5678
+                </div>
+
+                <div class="amount-display">¥800.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="event.stopPropagation(); checkPaymentStatus(this)">🔍 查询状态</button>
+                </div>
+            </div>
+
+            <!-- 已完成 -->
+            <div class="payment-item" onclick="viewPaymentDetail(this)">
+                <div class="user-info">
+                    <div class="user-avatar">赵</div>
+                    <div class="user-details">
+                        <div class="user-name">赵六</div>
+                        <div class="user-dept">行政部 · 专员</div>
+                    </div>
+                    <div class="payment-status status-paid">已完成</div>
+                </div>
+
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260207017</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">办公费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">付款时间</span>
+                        <span class="info-value">2小时前</span>
+                    </div>
+                </div>
+
+                <div class="bank-info">
+                    <span class="icon">🏦</span>
+                    中国农业银行 ···· 9012
+                </div>
+
+                <div class="amount-display">¥350.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="event.stopPropagation(); downloadVoucher(this)">📄 下载凭证</button>
+                </div>
+            </div>
+
+            <!-- 付款失败 -->
+            <div class="payment-item" onclick="viewPaymentDetail(this)" style="border-left: 4px solid #f5222d;">
+                <div class="user-info">
+                    <div class="user-avatar">孙</div>
+                    <div class="user-details">
+                        <div class="user-name">孙七</div>
+                        <div class="user-dept">市场部 · 专员</div>
+                    </div>
+                    <div class="payment-status status-failed">失败</div>
+                </div>
+
+                <div class="payment-info">
+                    <div class="info-row">
+                        <span class="info-label">报销单号</span>
+                        <span class="info-value">BX20260206018</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">报销类型</span>
+                        <span class="info-value">差旅费报销</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">失败时间</span>
+                        <span class="info-value">昨天 16:30</span>
+                    </div>
+                </div>
+
+                <div class="bank-info" style="color: #f5222d;">
+                    <span class="icon">❌</span>
+                    银行卡号错误,付款失败
+                </div>
+
+                <div class="amount-display">¥2,500.00</div>
+
+                <div class="quick-actions">
+                    <button class="quick-btn pay" onclick="event.stopPropagation(); retryPayment(this)">🔄 重新付款</button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); contactUser(this)">📞 联系员工</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 批量操作栏 -->
+        <div class="batch-toolbar" id="batchToolbar">
+            <div class="batch-info">
+                <div class="batch-count">已选择 <span id="selectedCount">0</span> 笔</div>
+                <div class="batch-amount">合计: ¥<span id="totalAmount">0.00</span></div>
+            </div>
+            <button class="batch-btn" onclick="batchPay()">💰 批量付款</button>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="bottom-nav">
+            <div class="nav-item">
+                <div class="icon">🏠</div>
+                <div class="label">首页</div>
+            </div>
+            <div class="nav-item" onclick="location.href='finance-01-audit-list.html'">
+                <div class="icon">📋</div>
+                <div class="label">审核</div>
+            </div>
+            <div class="nav-item active">
+                <div class="icon">💰</div>
+                <div class="label">付款</div>
+            </div>
+            <div class="nav-item">
+                <div class="icon">👤</div>
+                <div class="label">我的</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 付款确认模态框 -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-title">确认付款</div>
+            <div class="modal-body">
+                <div class="modal-row">
+                    <span class="modal-label">报销单号</span>
+                    <span class="modal-value" id="modalReportNo">-</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">收款人</span>
+                    <span class="modal-value" id="modalPayee">-</span>
+                </div>
+                <div class="modal-row">
+                    <span class="modal-label">收款账号</span>
+                    <span class="modal-value" id="modalAccount">-</span>
+                </div>
+                <div class="modal-amount" id="modalAmount">¥0.00</div>
+                <div style="font-size: 12px; color: #8c8c8c; text-align: center; margin-bottom: 16px;">
+                    确认后将立即执行付款操作
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn modal-btn-cancel" onclick="closePaymentModal()">取消</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmPayment()">确认付款</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let batchMode = false;
+        let selectedItems = new Map(); // 存储选中的项目和金额
+        let currentPaymentData = {};
+
+        function toggleBatchMode() {
+            batchMode = document.getElementById('batchModeToggle').checked;
+            const items = document.querySelectorAll('.payment-item');
+            const toolbar = document.getElementById('batchToolbar');
+
+            if (batchMode) {
+                items.forEach(item => {
+                    // 只为待付款的项目添加批量模式
+                    const status = item.querySelector('.payment-status');
+                    if (!status || status.classList.contains('status-pending') || !status) {
+                        item.classList.add('batch-mode');
+                        const checkbox = document.createElement('input');
+                        checkbox.type = 'checkbox';
+                        checkbox.className = 'checkbox';
+                        checkbox.onchange = function(e) {
+                            e.stopPropagation();
+                            updateSelection();
+                        };
+                        item.insertBefore(checkbox, item.firstChild);
+                    }
+                });
+                toolbar.classList.add('active');
+            } else {
+                items.forEach(item => {
+                    item.classList.remove('batch-mode', 'selected');
+                    const checkbox = item.querySelector('.checkbox');
+                    if (checkbox) checkbox.remove();
+                });
+                toolbar.classList.remove('active');
+                selectedItems.clear();
+            }
+        }
+
+        function updateSelection() {
+            const checkboxes = document.querySelectorAll('.checkbox');
+            selectedItems.clear();
+            let totalAmount = 0;
+
+            checkboxes.forEach((checkbox) => {
+                const item = checkbox.closest('.payment-item');
+                if (checkbox.checked) {
+                    const amountText = item.querySelector('.amount-display').textContent;
+                    const amount = parseFloat(amountText.replace('¥', '').replace(',', ''));
+                    selectedItems.set(item, amount);
+                    totalAmount += amount;
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+
+            document.getElementById('selectedCount').textContent = selectedItems.size;
+            document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+        }
+
+        function viewPaymentDetail(element) {
+            if (!batchMode) {
+                alert('查看付款详情');
+            }
+        }
+
+        function quickPay(btn, reportNo, amount) {
+            currentPaymentData = {
+                reportNo: reportNo,
+                amount: amount,
+                payee: '张三',
+                account: '工商银行 ···· 6789'
+            };
+            showPaymentModal();
+        }
+
+        function showPaymentModal() {
+            document.getElementById('modalReportNo').textContent = currentPaymentData.reportNo;
+            document.getElementById('modalPayee').textContent = currentPaymentData.payee;
+            document.getElementById('modalAccount').textContent = currentPaymentData.account;
+            document.getElementById('modalAmount').textContent = '¥' + currentPaymentData.amount.toFixed(2);
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function confirmPayment() {
+            closePaymentModal();
+            alert('付款指令已发送!\n\n银行处理中,预计3-5分钟到账。');
+            // 实际应用中这里会调用付款API
+        }
+
+        function batchPay() {
+            if (selectedItems.size === 0) {
+                alert('请先选择要付款的报销单');
+                return;
+            }
+            const totalAmount = Array.from(selectedItems.values()).reduce((a, b) => a + b, 0);
+            if (confirm(`确认批量付款?\n\n笔数: ${selectedItems.size}笔\n总额: ¥${totalAmount.toFixed(2)}`)) {
+                alert('批量付款指令已发送!');
+                removeSelectedItems();
+            }
+        }
+
+        function removeSelectedItems() {
+            selectedItems.forEach((amount, item) => {
+                item.remove();
+            });
+            selectedItems.clear();
+            updateSelection();
+        }
+
+        function executeBatchPayment() {
+            if (confirm('确认执行今日批量付款计划?\n\n共8笔,总额¥12,350.00')) {
+                alert('批量付款已执行!');
+            }
+        }
+
+        function checkPaymentStatus(btn) {
+            alert('付款状态查询\n\n银行处理中,预计5分钟内到账');
+        }
+
+        function downloadVoucher(btn) {
+            alert('下载付款凭证\n\n凭证已生成,正在下载...');
+        }
+
+        function retryPayment(btn) {
+            if (confirm('重新执行付款?\n\n请先确认员工已更新正确的银行卡信息')) {
+                alert('付款指令已重新发送');
+            }
+        }
+
+        function contactUser(btn) {
+            alert('联系员工\n\n已发送通知,提醒员工更新银行卡信息');
+        }
+
+        function exportPaymentList() {
+            alert('导出付款列表为Excel');
+        }
+
+        function syncBankStatus() {
+            alert('正在同步银行付款状态...\n\n已更新3笔付款状态');
+        }
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('付款管理页面加载完成');
+        });
+    </script>
+</body>
+</html>
